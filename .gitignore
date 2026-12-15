@@ -1,0 +1,15 @@
+# This checkout can sit beside a full game and private test fixtures.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/README.ru.md
+!/src/
+/src/*
+!/src/*.c
+!/src/*.h
+!/src/renderer.def
+!/tests/
+/tests/*
+!/tests/check.py
+!/tests/battle.trace
