@@ -21,7 +21,10 @@ _Static_assert(sizeof(void *)==4,"IaMP is Win32");
 #define STOCK(p) FIELD(float,p,0x36c)
 #define REPLAY (*(BYTE *)0x66c238)
 enum { GOD, KO, MANA, CARDS, HEAL, WEAKEN, RESET, ROWS };
-static bool ru, opened, active, enabled[HEAL];
+enum Language { ENGLISH, RUSSIAN, JAPANESE, LANGUAGE_COUNT };
+static enum Language language, old_language;
+static const char *const codes[LANGUAGE_COUNT]={"en","ru","ja"};
+static bool opened, active, enabled[HEAL];
 static unsigned cursor;
 static BYTE *p1, *p2;
 static int notice, ticks;

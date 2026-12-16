@@ -8,12 +8,12 @@ Start the game as usual with **th075.exe** (Japanese), **th075e.exe** (English 1
 
 ## First launch
 
-Wait for the title screen, then use ↑ ↓ to select, ← → to change and Enter to confirm. You can also click the rows. Select the language for the debug menu and the progress file. Confirm **Save and continue**.
+Wait for the title screen, then use ↑ ↓ to select, ← → to change and Enter to confirm. You can also click the rows. Choose English, Русский or 日本語 for the debug menu independently of the game language, then select a save file. Confirm **Save and continue**.
 
 - **Debug** opens the existing debug.dat. If missing, it starts with a copy of score.dat when available.
 - **Main** shares score.dat with the regular game. Progress and records earned with cheats affect this file.
 
-The game directory holds a single IaMP-debug.ini for all three entry points. An existing choice from the previous portable build is honored. Press **F12 at the title screen** to change it. Esc cancels edits. A new menu language applies immediately. Switching saves after initial setup takes effect at next launch to avoid mixing progress.
+The game directory holds a single IaMP-debug.ini for all three entry points. The Japanese interface uses the Windows Japanese fonts. An existing choice from the previous portable build is honored. Press **F12 at the title screen** to change it. Esc cancels edits. A new menu language applies immediately. Switching saves after initial setup takes effect at next launch to avoid mixing progress.
 
 ## In battle
 

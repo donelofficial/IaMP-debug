@@ -1,6 +1,6 @@
 // GDI draws Unicode into an off-screen bitmap. Only the completed texture is
 // sent to the game's Direct3D device, including in exclusive fullscreen.
-#define TXT(en,rus) (ru ? L##rus : L##en)
+#define TXT(en,rus,ja) (language==JAPANESE ? L##ja : language==RUSSIAN ? L##rus : L##en)
 enum { W=440, H=386, TEX=512 };
 #define GOLD RGB(255,215,146)
 #define WHITE RGB(246,242,255)
@@ -16,8 +16,10 @@ static void box(HDC dc,int x,int y,int w,int h,COLORREF color)
 
 static HFONT font(int size,int weight)
 {
-    return CreateFontW(-size,0,0,0,weight,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
-        OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+    return CreateFontW(-size,0,0,0,weight,FALSE,FALSE,FALSE,
+        language==JAPANESE ? SHIFTJIS_CHARSET : DEFAULT_CHARSET,
+        OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,
+        language==JAPANESE ? L"Yu Gothic UI" : L"Segoe UI");
 }
 
 static void label(HDC dc,HFONT face,int x,int y,int align,COLORREF color,const WCHAR *s)
@@ -34,13 +36,13 @@ static void paint(HDC dc)
 {
     if (setting) { welcome(dc); return; }
     const WCHAR *names[]={
-        TXT("Invincibility","Бессмертие"),
-        TXT("One-hit KO","Нокаут одним ударом"),
-        TXT("Infinite spirit","Бесконечный дух"),
-        TXT("Max spell stock","Максимум спелл-карт"),
-        TXT("Restore health","Восстановить здоровье"),
-        TXT("Set opponent to 1 HP","Оставить сопернику 1 HP"),
-        TXT("Disable all cheats","Выключить все читы")
+        TXT("Invincibility","Бессмертие","無敵"),
+        TXT("One-hit KO","Нокаут одним ударом","一撃でKO"),
+        TXT("Infinite spirit","Бесконечный дух","霊力無限"),
+        TXT("Max spell stock","Максимум спелл-карт","スペルカード最大"),
+        TXT("Restore health","Восстановить здоровье","体力を全回復"),
+        TXT("Set opponent to 1 HP","Оставить сопернику 1 HP","相手の体力を1にする"),
+        TXT("Disable all cheats","Выключить все читы","すべてのチートを解除")
     };
     HFONT title=font(25,700), body=font(18,600), small=font(15,500);
     HGDIOBJ old=SelectObject(dc,small);
@@ -52,12 +54,12 @@ static void paint(HDC dc)
     box(dc,4,4,W-8,2,GOLD);
     box(dc,22,22,5,17,GOLD);
     box(dc,31,22,5,17,GOLD);
-    label(dc,title,49,12,TA_LEFT,WHITE,TXT("Battle debug","Отладка боя"));
-    label(dc,small,W-22,20,TA_RIGHT,GOLD,TXT("PAUSED","ПАУЗА"));
+    label(dc,title,49,12,TA_LEFT,WHITE,TXT("Battle debug","Отладка боя","対戦デバッグ"));
+    label(dc,small,W-22,20,TA_RIGHT,GOLD,TXT("PAUSED","ПАУЗА","一時停止"));
     WCHAR status[48];
     swprintf(status,48,L"P1   %d HP",HP(p1));
     label(dc,small,26,62,TA_LEFT,MINT,status);
-    swprintf(status,48,TXT("%d SP   ·   Cards %d","%d SP   ·   Карт %d"),
+    swprintf(status,48,TXT("%d SP   ·   Cards %d","%d SP   ·   Карт %d","霊力 %d   /   カード %d枚"),
         SPIRIT(p1),(int)(STOCK(p1)/100));
     label(dc,small,W/2,62,TA_CENTER,DIM,status);
     swprintf(status,48,L"P2   %d HP",HP(p2));
@@ -76,19 +78,19 @@ static void paint(HDC dc)
             bool on=enabled[i];
             box(dc,W-91,y+5,64,23,on?RGB(26,79,80):RGB(44,42,70));
             label(dc,small,W-59,y+6,TA_CENTER,on?MINT:DIM,
-                on?TXT("ON","ВКЛ"):TXT("OFF","ВЫКЛ"));
+                on?TXT("ON","ВКЛ","オン"):TXT("OFF","ВЫКЛ","オフ"));
         } else {
             bool done=ticks && notice==(int)i;
             label(dc,small,W-30,y+6,TA_RIGHT,done?MINT:DIM,
-                locked?L"—":done?TXT("DONE","ГОТОВО"):L"ENTER");
+                locked?L"—":done?TXT("DONE","ГОТОВО","完了"):L"ENTER");
         }
     }
     box(dc,4,329,W-8,H-333,RGB(38,34,65));
     label(dc,small,W/2,333,TA_CENTER,WHITE,
-        TXT("↑ ↓  Select      ← →  Off / On      Enter  Apply","↑ ↓  Выбор      ← →  Выкл / Вкл      Enter  ОК"));
+        TXT("↑ ↓  Select      ← →  Off / On      Enter  Apply","↑ ↓  Выбор      ← →  Выкл / Вкл      Enter  ОК","↑ ↓  選択     ← →  切替     Enter  決定"));
     label(dc,small,W/2,355,TA_CENTER,GOLD,active?
-        TXT("F11  Step one frame          F12 / Esc  Resume","F11  Шаг на кадр          F12 / Esc  Продолжить"):
-        TXT("F12 / Esc  Resume","F12 / Esc  Продолжить"));
+        TXT("F11  Step one frame          F12 / Esc  Resume","F11  Шаг на кадр          F12 / Esc  Продолжить","F11  コマ送り        F12 / Esc  再開"):
+        TXT("F12 / Esc  Resume","F12 / Esc  Продолжить","F12 / Esc  再開"));
     SelectObject(dc,old);
     DeleteObject(title); DeleteObject(body); DeleteObject(small);
 }

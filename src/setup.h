@@ -1,12 +1,14 @@
 // The score object reads once before the title, then saves even on exit.
 // Neither of the two game filenames is usable until a profile is selected.
-static bool ready, setting, chosen_main, live_main, old_ru, old_main, draining;
+static bool ready, setting, chosen_main, live_main, old_main, draining;
 static int row, fault;
 static const WCHAR prefs[]=L"IaMP-debug.ini";
 
 static void read_options(void)
 {
-    ru=PRIMARYLANGID(GetUserDefaultUILanguage())==LANG_RUSSIAN;
+    LANGID system_lang=PRIMARYLANGID(GetUserDefaultUILanguage());
+    language=system_lang==LANG_JAPANESE ? JAPANESE :
+             system_lang==LANG_RUSSIAN ? RUSSIAN : ENGLISH;
     HANDLE h=CreateFileW(prefs,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     if (h==INVALID_HANDLE_VALUE) return;
     char data[128]={0};
@@ -16,9 +18,11 @@ static void read_options(void)
     if (!ok || n==sizeof(data)-1) return;
     char lang[8]={0}, profile[8]={0}, extra;
     if (sscanf(data,"[menu] language=%7[a-z] save=%7[a-z] %c",lang,profile,&extra)!=2 ||
-        (strcmp(lang,"ru") && strcmp(lang,"en")) ||
         (strcmp(profile,"main") && strcmp(profile,"debug"))) return;
-    ru=!strcmp(lang,"ru");
+    int index=0;
+    while (index<LANGUAGE_COUNT && strcmp(lang,codes[index])) ++index;
+    if (index==LANGUAGE_COUNT) return;
+    language=(enum Language)index;
     chosen_main=live_main=!strcmp(profile,"main");
     ready=true;
 }
@@ -27,7 +31,7 @@ static bool persist(void)
 {
     char bytes[96];
     DWORD size=snprintf(bytes,sizeof(bytes),"[menu]\r\nlanguage=%s\r\nsave=%s\r\n",
-                        ru?"ru":"en",chosen_main?"main":"debug"),written=0;
+                        codes[language],chosen_main?"main":"debug"),written=0;
     WCHAR tmp[64];
     swprintf(tmp,64,L"IaMP-debug.ini.%lu.tmp",GetCurrentProcessId());
     HANDLE h=CreateFileW(tmp,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
@@ -106,7 +110,7 @@ static void __thiscall title_draw(BYTE *title)
     if (draining && !held) draining=false;
     if (!wait_for_title && !setting && !draining) {
         if (ready && !(press&F12)) return;
-        old_ru=ru; old_main=chosen_main;
+        old_language=language; old_main=chosen_main;
         row=0;
         setting=true;
         discard_menu();
@@ -119,12 +123,15 @@ static void __thiscall title_draw(BYTE *title)
             press=(row==2)?OK:RIGHT;
         }
         if (ready && (press&(ESC|F12))) {
-            ru=old_ru; chosen_main=old_main;
+            language=old_language; chosen_main=old_main;
             setting=false; draining=true;
         } else if (press&UP) row=(row+2)%3;
         else if (press&DOWN) row=(row+1)%3;
         else if (press&(LEFT|RIGHT)) {
-            if (row==0) ru=!ru;
+            if (row==0) {
+                unsigned step=(press&RIGHT)?1:LANGUAGE_COUNT-1;
+                language=(enum Language)((language+step)%LANGUAGE_COUNT);
+            }
             if (row==1) chosen_main=!chosen_main;
         } else if (press&OK) {
             if (row<2) row++;
